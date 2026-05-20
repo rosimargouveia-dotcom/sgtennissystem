@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SGTennisSystem — Wireframe Exploration</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f0eee9; font-family: 'Space Grotesk', -apple-system, sans-serif; }
+  #root { width: 100%; height: 100vh; }
+  .intro {
+    position: fixed; top: 20px; left: 20px; z-index: 50;
+    max-width: 360px; background: #fffefa; border: 1.5px solid #1a1a1a;
+    padding: 18px 20px; border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(196,69,42,0.85);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .intro h1 {
+    margin: 0 0 6px; font-size: 14px; letter-spacing: 0.18em;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .intro p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: #4a4a45; }
+  .intro .tag { font-family: 'Caveat', cursive; font-size: 17px; color: #C4452A; line-height: 1; }
+  .intro button {
+    margin-top: 14px; font: inherit; font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600;
+    padding: 8px 14px; background: transparent; border: 1.5px solid #1a1a1a;
+    border-radius: 2px; cursor: pointer;
+  }
+  .intro.hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div id="intro" class="intro">
+  <div class="tag">→ wireframe exploration</div>
+  <h1>SGTennisSystem · v0</h1>
+  <p>
+    Rough, low-fi layout directions for the institutional site. 3 variations per section, side-by-side on a canvas — drag to pan, scroll to zoom, click any artboard to focus it. Hand-written notes call out what each option is trying.
+  </p>
+  <p style="opacity:.6;margin-top:10px">Next: pick favorites per section → polish into a single hi-fi build.</p>
+  <button onclick="document.getElementById('intro').classList.add('hidden')">Got it</button>
+</div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="wf-kit.jsx"></script>
+<script type="text/babel" src="wf-sections-a.jsx"></script>
+<script type="text/babel" src="wf-sections-b.jsx"></script>
+
+<script type="text/babel">
+const W = 1280;
+
+const App = () => (
+  <DesignCanvas>
+    <DCSection id="hero" title="01 — Hero" subtitle="Three different hero treatments. Dark or light, type-led or photo-led.">
+      <DCArtboard id="hero-a" label="A · Centered Dark" width={W} height={800}><HeroCentered /></DCArtboard>
+      <DCArtboard id="hero-b" label="B · Split Photo" width={W} height={800}><HeroSplit /></DCArtboard>
+      <DCArtboard id="hero-c" label="C · Editorial Light" width={W} height={820}><HeroEditorial /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="about" title="02 — About / Methodology" subtitle="Four pillars: progression, individual, physical, mindset.">
+      <DCArtboard id="about-a" label="A · 2×2 Grid" width={W} height={680}><AboutGrid /></DCArtboard>
+      <DCArtboard id="about-b" label="B · 4-Column Row" width={W} height={680}><AboutRow /></DCArtboard>
+      <DCArtboard id="about-c" label="C · Numbered List" width={W} height={700}><AboutList /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="programs" title="03 — Programs by Age" subtitle="Discovery / Foundation / Development / Performance.">
+      <DCArtboard id="programs-a" label="A · Equal Cards" width={W} height={760}><ProgramsCards /></DCArtboard>
+      <DCArtboard id="programs-b" label="B · Staircase / Timeline" width={W} height={780}><ProgramsStaircase /></DCArtboard>
+      <DCArtboard id="programs-c" label="C · Tabbed Detail" width={W} height={780}><ProgramsTabs /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="testimonials" title="04 — Results & Stories" subtitle="Voices from parents and athletes.">
+      <DCArtboard id="quotes-a" label="A · 3-Column Grid" width={W} height={580}><TestimonialsGrid /></DCArtboard>
+      <DCArtboard id="quotes-b" label="B · Featured + Two" width={W} height={620}><TestimonialsFeatured /></DCArtboard>
+      <DCArtboard id="quotes-c" label="C · Carousel · Big Quote" width={W} height={620}><TestimonialsCarousel /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="team" title="05 — Our Team" subtitle="Two coaches + one physical trainer.">
+      <DCArtboard id="team-a" label="A · 3-up Photo Cards" width={W} height={680}><TeamCards /></DCArtboard>
+      <DCArtboard id="team-b" label="B · Editorial Alternating" width={W} height={760}><TeamEditorial /></DCArtboard>
+      <DCArtboard id="team-c" label="C · Contact-Sheet List" width={W} height={620}><TeamList /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="pricing" title="06 — Plans & Pricing" subtitle="Three tiers, monthly/annual toggle, Performance highlighted.">
+      <DCArtboard id="pricing-a" label="A · 3 Cards · Pop-up Middle" width={W} height={840}><PricingCards /></DCArtboard>
+      <DCArtboard id="pricing-b" label="B · Comparison Table" width={W} height={860}><PricingTable /></DCArtboard>
+      <DCArtboard id="pricing-c" label="C · Asymmetric · Big Middle" width={W} height={780}><PricingAsymmetric /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="contact" title="07 — Contact" subtitle="Form with name / email / athlete age / message.">
+      <DCArtboard id="contact-a" label="A · Centered Narrow" width={W} height={580}><ContactCentered /></DCArtboard>
+      <DCArtboard id="contact-b" label="B · Split Info + Form" width={W} height={760}><ContactSplit /></DCArtboard>
+      <DCArtboard id="contact-c" label="C · Inline Banner" width={W} height={620}><ContactInline /></DCArtboard>
+    </DCSection>
+
+    <DCSection id="footer" title="08 — Footer" subtitle="Logo + nav + copyright.">
+      <DCArtboard id="footer-a" label="A · 4-Column" width={W} height={340}><FooterColumns /></DCArtboard>
+      <DCArtboard id="footer-b" label="B · Big Logotype" width={W} height={400}><FooterMinimal /></DCArtboard>
+    </DCSection>
+
+    <DCPostIt top={120} left={1340} rotate={-3}>
+      Pick one per section.
+      I can polish the chosen set
+      into a single hi-fi build next.
+    </DCPostIt>
+  </DesignCanvas>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

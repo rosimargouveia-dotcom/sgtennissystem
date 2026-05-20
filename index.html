@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SG Tennis System — The System Behind the Game</title>
+<meta name="description" content="A professional tennis development system for athletes from U12 to Pro. Based in Barcelona." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+<style>
+/* ═══════════════════════════════════════════════════════
+   TOKENS + BASE
+═══════════════════════════════════════════════════════ */
+:root {
+  --ink: #0E1A24;
+  --ink-2: #152230;
+  --ink-3: #1E2F3F;
+  --paper: #F4EFE6;
+  --paper-2: #ECE5D6;
+  --paper-3: #DFD6C2;
+  --line-soft: rgba(14,26,36,0.12);
+  --line-onink: rgba(244,239,230,0.14);
+  --line-onink-soft: rgba(244,239,230,0.08);
+  --terracotta: #C4452A;
+  --terracotta-2: #A33920;
+  --terracotta-3: #E5896E;
+  --ash-2: rgba(14,26,36,0.62);
+  --ash-onink: rgba(244,239,230,0.62);
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --space-section: clamp(80px, 9vw, 140px);
+  --gutter: clamp(20px, 4vw, 56px);
+  --maxw: 1440px;
+}
+*, *::before, *::after { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+.container { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); width: 100%; }
+.section { padding-block: var(--space-section); position: relative; }
+.section--ink { background: var(--ink); color: var(--paper); }
+.section--paper { background: var(--paper); }
+.section--paper2 { background: var(--paper-2); }
+
+/* ─── Type ─── */
+.display, .h1, .h2, .h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  margin: 0;
+}
+.display { font-size: clamp(54px, 8.4vw, 128px); letter-spacing: -0.045em; line-height: 0.96; }
+.h1 { font-size: clamp(44px, 5.6vw, 88px); letter-spacing: -0.035em; }
+.h2 { font-size: clamp(34px, 4.2vw, 60px); letter-spacing: -0.03em; }
+.h3 { font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -0.02em; line-height: 1.05; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ash-2);
+}
+.section--ink .eyebrow { color: var(--ash-onink); }
+.eyebrow--accent { color: var(--terracotta) !important; }
+.lede { font-size: clamp(16px,1.15vw,18.5px); line-height:1.55; color:var(--ash-2); max-width:56ch; }
+.section--ink .lede { color: var(--ash-onink); }
+em.serif { font-family: var(--font-display); font-style:italic; font-weight:500; color:var(--terracotta); }
+
+/* ─── Section mark ─── */
+.section-mark {
+  font-family: var(--font-mono); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--ash-2);
+  display:flex; align-items:center; gap:10px;
+}
+.section--ink .section-mark { color: var(--ash-onink); }
+.section-mark::before { content:''; width:18px; height:1.5px; background:var(--terracotta); }
+
+/* ─── Buttons ─── */
+.btn {
+  font-family: var(--font-body); font-weight:600; font-size:13px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  padding:16px 26px; border-radius:2px;
+  display:inline-flex; align-items:center; gap:10px;
+  text-decoration:none; cursor:pointer;
+  border:1.5px solid transparent;
+  transition:background .18s, color .18s, transform .18s, border-color .18s;
+  white-space:nowrap;
+}
+.btn--sm { padding:10px 16px; font-size:11px; }
+.btn--lg { padding:19px 32px; font-size:13.5px; }
+.btn--primary { background:var(--terracotta); color:#fff; border-color:var(--terracotta); }
+.btn--primary:hover { background:var(--terracotta-2); border-color:var(--terracotta-2); transform:translateY(-1px); }
+.btn--outline { background:transparent; border-color:var(--ink); color:var(--ink); }
+.btn--outline:hover { background:var(--ink); color:var(--paper); }
+.section--ink .btn--outline { border-color:rgba(244,239,230,0.4); color:var(--paper); }
+.section--ink .btn--outline:hover { background:var(--paper); color:var(--ink); border-color:var(--paper); }
+.btn--ghost { background:transparent; color:var(--ink); padding-inline:0; border:0; border-bottom:1.5px solid var(--ink); border-radius:0; padding-bottom:4px; }
+.btn--ghost:hover { color:var(--terracotta); border-bottom-color:var(--terracotta); }
+.btn .arrow { display:inline-block; transition:transform .18s; }
+.btn:hover .arrow { transform:translateX(3px); }
+.rule { height:1px; background:var(--line-soft); border:0; margin:0; }
+.section--ink .rule { background:var(--line-onink); }
+
+/* ─── Reveal ─── */
+.reveal { opacity:0; transform:translateY(14px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity:1; transform:none; }
+.reveal:nth-child(2) { transition-delay:60ms; }
+.reveal:nth-child(3) { transition-delay:120ms; }
+.reveal:nth-child(4) { transition-delay:180ms; }
+.reveal:nth-child(5) { transition-delay:240ms; }
+
+/* ═══════════════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════════════ */
+.nav {
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  padding:18px var(--gutter);
+  display:flex; justify-content:space-between; align-items:center;
+  transition:background .3s, backdrop-filter .3s, padding .3s, border-color .3s;
+  border-bottom:1px solid transparent;
+  color:var(--paper);
+}
+.nav.is-scrolled {
+  padding:12px var(--gutter);
+  background:rgba(14,26,36,0.82);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom-color:var(--line-onink);
+}
+.nav__links { display:flex; gap:32px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; }
+.nav__links a { color:inherit; text-decoration:none; opacity:.85; transition:opacity .15s, color .15s; }
+.nav__links a:hover { color:var(--terracotta-3); opacity:1; }
+.nav__cta { display:flex; gap:12px; align-items:center; }
+.logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+.logo__mark {
+  width:36px; height:36px; border:1.5px solid currentColor; border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800; font-size:17px; letter-spacing:-0.08em;
+}
+.logo__mark .sg { color:var(--terracotta); }
+.logo__word { font-family:var(--font-display); font-weight:700; font-size:12px; letter-spacing:0.16em; }
+
+/* Hamburger */
+.nav__burger { display:none; flex-direction:column; gap:5px; background:transparent; border:none; cursor:pointer; padding:4px; }
+.nav__burger span { display:block; width:22px; height:1.5px; background:var(--paper); transition:transform .2s, opacity .2s; }
+
+/* ═══════════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════════ */
+.hero {
+  min-height:100vh; padding:140px var(--gutter) 80px;
+  position:relative; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+  overflow:hidden; background:var(--ink); color:var(--paper); isolation:isolate;
+}
+.hero__bg { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+.hero__bg::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 40%, rgba(196,69,42,.15), transparent 70%);
+}
+.hero__bg::after {
+  content:''; position:absolute; inset:0;
+  background-image:linear-gradient(to right, rgba(244,239,230,.04) 1px, transparent 1px),
+                   linear-gradient(to bottom, rgba(244,239,230,.04) 1px, transparent 1px);
+  background-size:96px 96px;
+  mask-image:radial-gradient(ellipse 80% 70% at center, #000 30%, transparent 90%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at center, #000 30%, transparent 90%);
+}
+.hero__meta { display:flex; align-items:center; gap:18px; margin-bottom:32px; color:var(--ash-onink); }
+.hero__meta-dot { width:6px; height:6px; border-radius:50%; background:var(--terracotta); box-shadow:0 0 0 4px rgba(196,69,42,.18); }
+.hero__title { margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:0; }
+.hero__title-line { display:block; white-space:nowrap; }
+.hero__title .accent { color:var(--terracotta); font-style:italic; font-weight:500; }
+.hero__sub { max-width:54ch; margin:36px auto 0; font-size:clamp(15.5px,1.2vw,18.5px); color:var(--ash-onink); line-height:1.55; }
+.hero__ctas { display:flex; gap:14px; margin-top:44px; flex-wrap:wrap; justify-content:center; }
+.hero .btn--outline { border-color:rgba(244,239,230,.4); color:var(--paper); }
+.hero .btn--outline:hover { background:var(--paper); color:var(--ink); border-color:var(--paper); }
+.hero__stats { display:flex; gap:clamp(28px,5vw,64px); margin-top:88px; align-items:baseline; flex-wrap:wrap; justify-content:center; }
+.hero__stat .num { font-family:var(--font-display); font-weight:700; font-size:clamp(28px,3.4vw,44px); letter-spacing:-0.035em; line-height:.95; display:block; white-space:nowrap; }
+.hero__stat .lbl { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ash-onink); margin-top:8px; display:block; }
+.hero__stat .num .small { font-size:.6em; color:var(--terracotta); font-weight:600; }
+.hero__corner { position:absolute; font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase; color:var(--ash-onink); }
+.hero__corner--tl { top:calc(72px + 24px); left:var(--gutter); }
+.hero__corner--tr { top:calc(72px + 24px); right:var(--gutter); text-align:right; }
+.hero__corner--bl { bottom:28px; left:var(--gutter); display:flex; align-items:center; gap:12px; }
+.hero__corner--br { bottom:28px; right:var(--gutter); display:flex; align-items:center; gap:12px; }
+.hero__scroll { display:flex; align-items:center; gap:10px; }
+.hero__scroll-line { width:28px; height:1.5px; background:var(--terracotta); animation:heroScroll 2s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes heroScroll {
+  0%,100% { transform:scaleX(1); opacity:1; transform-origin:left; }
+  50% { transform:scaleX(.3); opacity:.5; transform-origin:right; }
+}
+
+/* ─── Marquee ─── */
+.marquee {
+  background:var(--ink); color:var(--paper);
+  border-top:1px solid var(--line-onink); border-bottom:1px solid var(--line-onink);
+  padding-block:18px; overflow:hidden;
+}
+.marquee__track {
+  display:flex; gap:56px; animation:marqueeRoll 36s linear infinite;
+  white-space:nowrap; font-family:var(--font-mono); font-size:12px;
+  letter-spacing:0.22em; text-transform:uppercase; width:max-content;
+}
+.marquee__track span { display:inline-flex; align-items:center; gap:56px; }
+.marquee__track span::after { content:'◇'; color:var(--terracotta); }
+@keyframes marqueeRoll { to { transform:translateX(-50%); } }
+
+/* ═══════════════════════════════════════════════════════
+   METHOD — 5 PILLARS
+═══════════════════════════════════════════════════════ */
+.about__grid { display:grid; grid-template-columns:minmax(280px,1fr) 1.7fr; gap:clamp(40px,6vw,96px); align-items:start; }
+.about__sticky { position:sticky; top:120px; }
+.about__title { max-width:11ch; }
+.about__title .accent { display:block; color:var(--terracotta); font-style:italic; font-weight:500; }
+.about__intro { margin-top:28px; font-size:14.5px; color:var(--ash-2); max-width:32ch; line-height:1.6; }
+.pillar {
+  display:grid; grid-template-columns:110px 1fr auto;
+  gap:28px; align-items:baseline;
+  padding:28px 0; border-bottom:1px solid var(--line-soft);
+  transition:background .2s;
+}
+.pillar:hover { background:rgba(196,69,42,.025); }
+.pillar:hover .pillar__num { transform:translateY(-3px); }
+.pillar:first-child { border-top:1px solid var(--line-soft); padding-top:32px; }
+.pillar__num { font-family:var(--font-display); font-weight:700; font-size:clamp(48px,5vw,76px); letter-spacing:-0.05em; line-height:.85; color:var(--terracotta); transition:transform .25s; }
+.pillar__body h3 { font-family:var(--font-display); font-weight:700; font-size:clamp(20px,1.8vw,26px); letter-spacing:-0.015em; line-height:1.1; margin:0; }
+.pillar__body p { margin:10px 0 0; font-size:14.5px; line-height:1.55; color:var(--ash-2); max-width:56ch; }
+.pillar__tag { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ash-2); white-space:nowrap; padding-top:6px; }
+
+/* ═══════════════════════════════════════════════════════
+   PROGRAMS — 3 CARDS
+═══════════════════════════════════════════════════════ */
+.programs__head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:56px; gap:32px; flex-wrap:wrap; }
+.programs__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.program {
+  border:1px solid var(--line-onink); padding:32px 28px 28px;
+  display:flex; flex-direction:column; gap:20px; min-height:520px;
+  background:linear-gradient(180deg,rgba(244,239,230,.03) 0%,transparent 60%);
+  transition:background .25s, border-color .25s, transform .25s;
+  position:relative; overflow:hidden;
+}
+.program:hover { background:rgba(196,69,42,.07); border-color:rgba(196,69,42,.4); transform:translateY(-4px); }
+.program__stage { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase; color:var(--terracotta); display:flex; align-items:center; gap:10px; }
+.program__stage::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--terracotta); }
+.program__age { font-family:var(--font-display); font-weight:700; font-size:clamp(46px,4.4vw,72px); letter-spacing:-0.045em; line-height:.9; display:flex; align-items:baseline; gap:4px; }
+.program__age .unit { font-size:.28em; font-family:var(--font-mono); letter-spacing:0.16em; text-transform:uppercase; color:var(--ash-onink); font-weight:500; }
+.program__name { font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:0.04em; text-transform:uppercase; color:var(--paper); }
+.program__desc { font-size:14px; color:var(--ash-onink); line-height:1.6; }
+.program__bullets { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; font-size:13px; line-height:1.5; color:var(--ash-onink); }
+.program__bullets li { display:flex; align-items:flex-start; gap:12px; }
+.program__bullets li::before { content:''; flex-shrink:0; width:8px; height:1.5px; background:var(--terracotta); margin-top:9px; }
+.program__badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border:1px solid rgba(196,69,42,.4); font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--terracotta); border-radius:2px; align-self:flex-start; }
+.program__more { margin-top:auto; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--terracotta); text-decoration:none; display:inline-flex; align-items:center; gap:8px; border-top:1px solid var(--line-onink); padding-top:18px; transition:gap .18s; }
+.program__more:hover { gap:14px; }
+
+/* ═══════════════════════════════════════════════════════
+   FACILITIES
+═══════════════════════════════════════════════════════ */
+.facilities__grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+.facility { display:flex; flex-direction:column; gap:0; overflow:hidden; border:1px solid var(--line-soft); }
+.facility__img {
+  width:100%; aspect-ratio:16/9; position:relative; overflow:hidden;
+  background:var(--paper-3);
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px;
+}
+.facility__img-placeholder {
+  width:48px; height:48px; border:1.5px solid var(--ash-2); border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  opacity:.35;
+}
+.facility__img-placeholder svg { width:22px; height:22px; }
+.facility__img-label { font-family:var(--font-mono); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ash-2); opacity:.6; }
+.facility__body { padding:24px 26px 26px; display:flex; flex-direction:column; gap:8px; background:var(--paper); }
+.facility__name { font-family:var(--font-display); font-weight:700; font-size:22px; letter-spacing:-0.02em; }
+.facility__sub { font-size:13.5px; color:var(--ash-2); line-height:1.55; }
+.facility__tag { font-family:var(--font-mono); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--terracotta); margin-top:4px; }
+
+/* ═══════════════════════════════════════════════════════
+   DATA SECTION
+═══════════════════════════════════════════════════════ */
+.data__grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,6vw,80px); align-items:center; }
+.data__visual {
+  display:grid; grid-template-columns:1fr 1fr; gap:14px;
+}
+.data__card {
+  border:1px solid var(--line-onink); padding:28px 24px;
+  display:flex; flex-direction:column; gap:14px;
+  background:rgba(244,239,230,.03);
+  transition:background .2s, border-color .2s;
+}
+.data__card:hover { background:rgba(196,69,42,.08); border-color:rgba(196,69,42,.35); }
+.data__card--wide { grid-column:1/-1; }
+.data__card-icon { width:40px; height:40px; border:1.5px solid var(--terracotta); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+.data__card-icon svg { width:18px; height:18px; stroke:var(--terracotta); fill:none; stroke-width:1.5; }
+.data__card-num { font-family:var(--font-display); font-weight:700; font-size:clamp(32px,3vw,52px); letter-spacing:-0.04em; color:var(--paper); line-height:.9; }
+.data__card-num .small { font-size:.45em; color:var(--terracotta); }
+.data__card-label { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ash-onink); }
+.data__card-desc { font-size:13.5px; color:var(--ash-onink); line-height:1.55; }
+.data__tools { display:flex; flex-direction:column; gap:20px; margin-top:32px; }
+.data__tool { display:flex; align-items:flex-start; gap:18px; padding:20px; border:1px solid var(--line-onink); }
+.data__tool-dot { width:8px; height:8px; border-radius:50%; background:var(--terracotta); flex-shrink:0; margin-top:5px; box-shadow:0 0 0 3px rgba(196,69,42,.2); }
+.data__tool-name { font-family:var(--font-display); font-weight:700; font-size:16px; }
+.data__tool-desc { font-size:13.5px; color:var(--ash-onink); line-height:1.55; margin-top:4px; }
+
+/* ═══════════════════════════════════════════════════════
+   52-WEEK CALENDAR
+═══════════════════════════════════════════════════════ */
+.calendar__grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--line-soft); }
+.calendar__phase {
+  padding:32px 28px; border-right:1px solid var(--line-soft);
+  display:flex; flex-direction:column; gap:16px;
+  transition:background .2s;
+}
+.calendar__phase:last-child { border-right:none; }
+.calendar__phase:hover { background:rgba(196,69,42,.04); }
+.calendar__phase-num { font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--terracotta); }
+.calendar__phase-name { font-family:var(--font-display); font-weight:700; font-size:clamp(18px,1.5vw,22px); letter-spacing:-0.02em; line-height:1.1; }
+.calendar__phase-weeks { font-family:var(--font-display); font-weight:700; font-size:clamp(36px,3.5vw,52px); letter-spacing:-0.04em; color:var(--terracotta); line-height:.9; }
+.calendar__phase-weeks .wk { font-family:var(--font-mono); font-size:.28em; letter-spacing:0.16em; text-transform:uppercase; color:var(--ash-2); font-weight:500; vertical-align:middle; margin-left:4px; }
+.calendar__phase-items { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--ash-2); line-height:1.5; }
+.calendar__phase-items li { display:flex; align-items:flex-start; gap:10px; }
+.calendar__phase-items li::before { content:''; width:6px; height:1.5px; background:var(--terracotta); flex-shrink:0; margin-top:8px; }
+.calendar__divider { margin-top:var(--space-section); margin-bottom:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; padding-bottom:28px; border-bottom:1px solid var(--line-soft); }
+
+/* ═══════════════════════════════════════════════════════
+   INJURY PREVENTION
+═══════════════════════════════════════════════════════ */
+.injury__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.injury__card {
+  padding:36px 32px; border:1px solid var(--line-onink);
+  display:flex; flex-direction:column; gap:18px;
+  background:linear-gradient(160deg, rgba(244,239,230,.04) 0%, transparent 50%);
+  transition:background .2s, border-color .2s;
+}
+.injury__card:hover { background:rgba(196,69,42,.08); border-color:rgba(196,69,42,.4); }
+.injury__card-num { font-family:var(--font-display); font-weight:700; font-size:clamp(44px,4vw,64px); letter-spacing:-0.05em; line-height:.85; color:var(--terracotta); opacity:.7; }
+.injury__card-title { font-family:var(--font-display); font-weight:700; font-size:clamp(20px,1.6vw,24px); letter-spacing:-0.02em; }
+.injury__card-desc { font-size:14px; color:var(--ash-onink); line-height:1.6; }
+.injury__card-items { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; font-size:13px; color:var(--ash-onink); }
+.injury__card-items li { display:flex; gap:10px; }
+.injury__card-items li::before { content:'→'; color:var(--terracotta); font-family:var(--font-mono); flex-shrink:0; }
+.injury__synergy {
+  margin-top:48px; padding:36px 40px;
+  border:1px solid var(--line-onink);
+  background:rgba(196,69,42,.06);
+  display:flex; align-items:center; gap:32px; flex-wrap:wrap;
+}
+.injury__synergy-text { font-family:var(--font-display); font-weight:700; font-size:clamp(20px,1.8vw,26px); letter-spacing:-0.02em; max-width:42ch; line-height:1.2; }
+.injury__synergy-badge { display:inline-flex; gap:0; flex-shrink:0; }
+.injury__synergy-badge span {
+  padding:10px 18px; border:1px solid var(--line-onink);
+  font-family:var(--font-mono); font-size:11px; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--ash-onink);
+}
+.injury__synergy-badge span + span { border-left:none; }
+.injury__synergy-badge span.active { background:var(--terracotta); color:#fff; border-color:var(--terracotta); }
+
+/* ═══════════════════════════════════════════════════════
+   TEAM
+═══════════════════════════════════════════════════════ */
+.team__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.member { display:flex; flex-direction:column; gap:22px; }
+.member__photo {
+  width:100%; aspect-ratio:4/5; background:var(--paper-3);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:10px; position:relative; overflow:hidden;
+}
+.member__photo-inner { width:56px; height:56px; border:1.5px solid var(--ash-2); border-radius:4px; display:flex; align-items:center; justify-content:center; opacity:.35; }
+.member__photo-inner svg { width:24px; height:24px; }
+.member__photo-label { font-family:var(--font-mono); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ash-2); opacity:.5; }
+.member__head { display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
+.member__name { font-family:var(--font-display); font-weight:700; font-size:clamp(22px,1.9vw,28px); letter-spacing:-0.02em; line-height:1; }
+.member__role { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--terracotta); }
+.member__bio { font-size:14px; line-height:1.6; color:var(--ash-2); margin-top:14px; }
+.member__creds { display:flex; gap:18px; padding-top:16px; border-top:1px solid var(--line-soft); font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ash-2); flex-wrap:wrap; }
+
+/* ═══════════════════════════════════════════════════════
+   TESTIMONIALS
+═══════════════════════════════════════════════════════ */
+.quotes__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.quote { background:var(--paper); border:1px solid var(--line-soft); padding:36px 32px 32px; display:flex; flex-direction:column; gap:24px; transition:transform .2s, box-shadow .2s; }
+.quote:hover { transform:translateY(-3px); box-shadow:0 18px 40px -20px rgba(14,26,36,.18); }
+.quote__mark { font-family:var(--font-display); font-weight:700; font-size:72px; color:var(--terracotta); line-height:.4; margin-bottom:-12px; }
+.quote__body { font-family:var(--font-display); font-weight:500; font-size:19px; line-height:1.45; letter-spacing:-0.01em; }
+.quote__attribution { display:flex; align-items:center; gap:14px; margin-top:auto; padding-top:24px; border-top:1px solid var(--line-soft); }
+.quote__avatar { width:44px; height:44px; border-radius:50%; background:var(--paper-3); border:1px solid var(--line-soft); flex-shrink:0; }
+.quote__name { font-weight:600; font-size:14px; }
+.quote__role { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--ash-2); margin-top:3px; }
+
+/* ═══════════════════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════════════════ */
+.contact__grid { display:grid; grid-template-columns:1fr 1.2fr; gap:clamp(40px,6vw,96px); align-items:start; }
+.contact__title .accent { color:var(--terracotta); font-style:italic; font-weight:500; }
+.contact__lead { margin-top:24px; font-size:15px; line-height:1.6; color:var(--ash-2); max-width:36ch; }
+.contact__info { margin-top:40px; display:flex; flex-direction:column; gap:18px; }
+.contact__info-row { display:grid; grid-template-columns:90px 1fr; gap:18px; align-items:baseline; padding-bottom:14px; border-bottom:1px dashed var(--line-soft); }
+.contact__info-row:last-child { border-bottom:0; }
+.contact__info-key { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ash-2); }
+.contact__info-val { font-weight:500; font-size:15px; }
+.contact__info-val a { color:inherit; text-decoration:none; border-bottom:1px solid var(--line-soft); transition:border-color .15s; }
+.contact__info-val a:hover { border-bottom-color:var(--terracotta); }
+.contact__map { margin-top:28px; height:180px; position:relative; border:1px solid var(--line-soft); overflow:hidden; background:repeating-linear-gradient(45deg, rgba(14,26,36,.04) 0 1px, transparent 1px 14px), var(--paper-2); }
+.contact__map::before { content:''; position:absolute; width:12px; height:12px; background:var(--terracotta); border-radius:50%; box-shadow:0 0 0 4px rgba(196,69,42,.2); top:50%; left:40%; transform:translate(-50%,-50%); }
+.contact__map::after { content:'Barcelona · ES'; position:absolute; bottom:14px; left:14px; font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; color:var(--ash-2); background:rgba(244,239,230,.9); padding:4px 10px; }
+.form-card { background:#FBF7EF; border:1px solid var(--line-soft); padding:44px 40px 40px; }
+.form-card__tag { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase; color:var(--terracotta); }
+.form-card__title { margin-top:8px; font-family:var(--font-display); font-weight:700; font-size:22px; letter-spacing:-0.015em; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:32px; }
+.form-grid .full { grid-column:1/-1; }
+.field { display:flex; flex-direction:column; gap:8px; }
+.field label { font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ash-2); }
+.field input, .field select, .field textarea { font-family:var(--font-body); font-size:14.5px; background:transparent; border:0; border-bottom:1.5px solid var(--ink); padding:10px 0 12px; color:var(--ink); outline:none; transition:border-color .18s; border-radius:0; width:100%; }
+.field textarea { resize:vertical; min-height:92px; line-height:1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color:var(--terracotta); }
+.field input::placeholder, .field textarea::placeholder { color:rgba(14,26,36,.32); }
+.form-row-actions { margin-top:32px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }
+.checkbox { display:flex; gap:10px; align-items:center; font-size:12.5px; color:var(--ash-2); cursor:pointer; user-select:none; }
+.checkbox input { appearance:none; width:16px; height:16px; border:1.5px solid var(--ink); margin:0; cursor:pointer; flex-shrink:0; }
+.checkbox input:checked { background:var(--terracotta); border-color:var(--terracotta); }
+
+/* ═══════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════ */
+.footer { background:var(--ink); color:var(--paper); padding:80px var(--gutter) 36px; }
+.footer__inner { max-width:var(--maxw); margin-inline:auto; }
+.footer__grid { display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:40px; }
+.footer__intro p { margin-top:20px; font-size:14px; line-height:1.6; max-width:32ch; color:var(--ash-onink); }
+.footer__col h4 { font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; font-weight:500; color:var(--terracotta); margin:0 0 22px; }
+.footer__col ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; font-size:14px; }
+.footer__col a { color:var(--ash-onink); text-decoration:none; transition:color .15s; }
+.footer__col a:hover { color:var(--paper); }
+.footer__bottom { margin-top:60px; padding-top:28px; border-top:1px solid var(--line-onink); display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; font-family:var(--font-mono); font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--ash-onink); }
+.footer__legal { display:flex; gap:28px; flex-wrap:wrap; }
+.footer__legal a { color:inherit; text-decoration:none; }
+.footer__legal a:hover { color:var(--paper); }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
+@media (max-width:1100px) {
+  .programs__grid { grid-template-columns:repeat(2,1fr); }
+  .calendar__grid { grid-template-columns:repeat(2,1fr); }
+  .calendar__phase { border-bottom:1px solid var(--line-soft); }
+  .footer__grid { grid-template-columns:1fr 1fr; gap:36px 28px; }
+  .footer__intro { grid-column:1/-1; }
+}
+@media (max-width:880px) {
+  .nav__links { display:none; }
+  .nav__burger { display:flex; }
+  .hero__corner--tl, .hero__corner--tr, .hero__corner--br { display:none; }
+  .about__grid { grid-template-columns:1fr; }
+  .about__sticky { position:static; }
+  .pillar { grid-template-columns:72px 1fr; }
+  .pillar__tag { grid-column:1/-1; padding-top:0; }
+  .data__grid { grid-template-columns:1fr; }
+  .facilities__grid { grid-template-columns:1fr; }
+  .injury__grid { grid-template-columns:1fr; }
+  .quotes__grid { grid-template-columns:1fr; }
+  .team__grid { grid-template-columns:1fr 1fr; gap:20px; }
+  .contact__grid { grid-template-columns:1fr; }
+  .form-grid { grid-template-columns:1fr; }
+}
+@media (max-width:560px) {
+  .programs__grid { grid-template-columns:1fr; }
+  .team__grid { grid-template-columns:1fr; }
+  .calendar__grid { grid-template-columns:1fr; }
+  .facilities__grid { grid-template-columns:1fr; }
+  .data__visual { grid-template-columns:1fr; }
+  .injury__synergy { flex-direction:column; }
+}
+
+/* Mobile nav menu */
+.nav__mobile { display:none; position:fixed; inset:0; background:var(--ink); z-index:49; padding:100px var(--gutter) 40px; flex-direction:column; gap:32px; }
+.nav__mobile.open { display:flex; }
+.nav__mobile a { font-family:var(--font-display); font-weight:700; font-size:clamp(32px,5vw,52px); letter-spacing:-0.03em; color:var(--paper); text-decoration:none; transition:color .15s; }
+.nav__mobile a:hover { color:var(--terracotta); }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav" id="nav">
+  <a href="#top" class="logo" aria-label="SG Tennis System">
+    <span class="logo__mark">S<span class="sg">G</span></span>
+    <span class="logo__word">SGTENNISSYSTEM</span>
+  </a>
+  <div class="nav__links">
+    <a href="#method">Method</a>
+    <a href="#programs">Programs</a>
+    <a href="#facilities">Facilities</a>
+    <a href="#data">Data</a>
+    <a href="#team">Team</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav__cta">
+    <a href="#contact" class="btn btn--primary btn--sm">Join the System <span class="arrow">→</span></a>
+    <button class="nav__burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav__mobile" id="mobileNav">
+  <a href="#method" onclick="closeMobile()">Method</a>
+  <a href="#programs" onclick="closeMobile()">Programs</a>
+  <a href="#facilities" onclick="closeMobile()">Facilities</a>
+  <a href="#data" onclick="closeMobile()">Data & Tech</a>
+  <a href="#team" onclick="closeMobile()">Team</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="top" class="hero">
+  <div class="hero__bg"></div>
+
+  <div class="hero__corner hero__corner--tl">
+    <div>SGTennisSystem</div>
+    <div style="opacity:.6;margin-top:6px">Barcelona · Spain</div>
+  </div>
+  <div class="hero__corner hero__corner--tr">
+    <div>Est. 2025</div>
+    <div style="opacity:.6;margin-top:6px">41°23'N 2°11'E</div>
+  </div>
+
+  <div class="hero__meta">
+    <span class="hero__meta-dot"></span>
+    <span class="eyebrow" style="color:var(--ash-onink)">Now Enrolling · Season 2025–26</span>
+  </div>
+
+  <h1 class="display hero__title">
+    <span class="hero__title-line">The System</span>
+    <span class="hero__title-line"><span class="accent">behind</span> the Game.</span>
+  </h1>
+
+  <p class="hero__sub">
+    A professional tennis development system for athletes from U12 to Pro level. Five integrated pillars. ATP-level data. Built in Barcelona.
+  </p>
+
+  <div class="hero__ctas">
+    <a href="#contact" class="btn btn--primary btn--lg">Get Started <span class="arrow">→</span></a>
+    <a href="#programs" class="btn btn--outline btn--lg">Explore Programs</a>
+  </div>
+
+  <div class="hero__stats">
+    <div class="hero__stat">
+      <span class="num">U12<span class="small"> — Pro</span></span>
+      <span class="lbl">Athlete Range</span>
+    </div>
+    <div class="hero__stat">
+      <span class="num">05</span>
+      <span class="lbl">System Pillars</span>
+    </div>
+    <div class="hero__stat">
+      <span class="num">52<span class="small">wk</span></span>
+      <span class="lbl">Annual Calendar</span>
+    </div>
+    <div class="hero__stat">
+      <span class="num">BCN</span>
+      <span class="lbl">Based in</span>
+    </div>
+  </div>
+
+  <div class="hero__corner hero__corner--bl">
+    <div class="hero__scroll">
+      <div class="hero__scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </div>
+  <div class="hero__corner hero__corner--br">
+    <span>ATP-Level Data</span>
+    <span style="opacity:.4">·</span>
+    <span>SwingVision AI</span>
+  </div>
+</section>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>
+      <span>Technical Excellence</span>
+      <span>Player Pathway</span>
+      <span>Physical &amp; Recovery</span>
+      <span>Data &amp; Evaluation</span>
+      <span>Coaching Cell</span>
+      <span>52-Week Calendar</span>
+      <span>SwingVision AI</span>
+      <span>ProTennisData</span>
+    </span>
+    <span>
+      <span>Technical Excellence</span>
+      <span>Player Pathway</span>
+      <span>Physical &amp; Recovery</span>
+      <span>Data &amp; Evaluation</span>
+      <span>Coaching Cell</span>
+      <span>52-Week Calendar</span>
+      <span>SwingVision AI</span>
+      <span>ProTennisData</span>
+    </span>
+  </div>
+</div>
+
+<!-- ═══ METHOD — 5 PILLARS ═══ -->
+<section id="method" class="section section--paper">
+  <div class="container">
+    <div style="margin-bottom:56px" class="reveal">
+      <div class="section-mark">01 / The SG Tennis System</div>
+    </div>
+
+    <div class="about__grid">
+      <div class="about__sticky reveal">
+        <span class="eyebrow eyebrow--accent">Five Pillars</span>
+        <h2 class="h1 about__title">
+          Five pillars.<br /><span class="accent">One</span> system.
+        </h2>
+        <p class="about__intro">
+          Every athlete in the SG Tennis System — from first competition to professional circuit — is developed across five integrated dimensions. No compromises, no improvisation.
+        </p>
+      </div>
+
+      <div>
+        <!-- Pillar 1 -->
+        <div class="pillar reveal">
+          <div class="pillar__num">01</div>
+          <div class="pillar__body">
+            <h3>Technical</h3>
+            <p>Stroke construction, biomechanical efficiency, and tactical shot patterns built to ATP/WTA standards. Every technique decision is grounded in biomechanics data and video analysis — not convention.</p>
+          </div>
+          <div class="pillar__tag">/ Technical</div>
+        </div>
+        <!-- Pillar 2 -->
+        <div class="pillar reveal">
+          <div class="pillar__num">02</div>
+          <div class="pillar__body">
+            <h3>Player Pathway</h3>
+            <p>A clear, structured journey from U12 through Pro with defined milestones at each stage. Athletes always know where they are, what they're working toward, and what it takes to progress.</p>
+          </div>
+          <div class="pillar__tag">/ Pathway</div>
+        </div>
+        <!-- Pillar 3 -->
+        <div class="pillar reveal">
+          <div class="pillar__num">03</div>
+          <div class="pillar__body">
+            <h3>Physical &amp; Recovery</h3>
+            <p>Sport-specific conditioning, injury prevention protocols, and recovery periodization designed with the tennis calendar in mind. Physical preparation is not supplementary — it is a core training block.</p>
+          </div>
+          <div class="pillar__tag">/ Physical</div>
+        </div>
+        <!-- Pillar 4 -->
+        <div class="pillar reveal">
+          <div class="pillar__num">04</div>
+          <div class="pillar__body">
+            <h3>Data &amp; Evaluation</h3>
+            <p>ATP-level performance tracking via ProTennisData and SwingVision AI. Every session generates objective metrics — ball speed, spin rate, court coverage, shot selection — that feed back into the training plan.</p>
+          </div>
+          <div class="pillar__tag">/ Data</div>
+        </div>
+        <!-- Pillar 5 -->
+        <div class="pillar reveal">
+          <div class="pillar__num">05</div>
+          <div class="pillar__body">
+            <h3>Coaching Cell</h3>
+            <p>An integrated unit of tennis coaches, fitness specialists, and medical staff operating from a shared methodology and data platform. Decisions about any athlete involve the full cell — not a single coach working in isolation.</p>
+          </div>
+          <div class="pillar__tag">/ Coaching</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROGRAMS BY AGE ═══ -->
+<section id="programs" class="section section--ink">
+  <div class="container">
+    <div class="programs__head reveal">
+      <div>
+        <div class="section-mark">02 / Programs by Age</div>
+        <h2 class="h1" style="margin-top:18px">
+          Programs designed for <em class="serif">every stage</em>.
+        </h2>
+      </div>
+      <a href="#contact" class="btn btn--outline">Book a Trial <span class="arrow">→</span></a>
+    </div>
+
+    <div class="programs__grid">
+      <!-- U12 -->
+      <div class="program reveal">
+        <div class="program__stage">Stage 01</div>
+        <div class="program__age">U<span>12</span><span class="unit">years</span></div>
+        <div class="program__name">Foundation &amp; Discovery</div>
+        <div class="rule"></div>
+        <p class="program__desc">The critical years of motor learning and competitive introduction. We build the physical and technical foundations that determine the ceiling of future performance.</p>
+        <ul class="program__bullets">
+          <li>Stroke fundamentals with biomechanical grounding</li>
+          <li>Footwork patterns and court movement</li>
+          <li>First competition preparation and match play</li>
+          <li>Physical literacy: coordination, agility, balance</li>
+          <li>SwingVision session tracking begins</li>
+          <li>Monthly individual development review</li>
+        </ul>
+        <div class="program__badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--terracotta)"></span>
+          Entry from age 8
+        </div>
+        <a href="#contact" class="program__more">Learn more <span class="arrow">→</span></a>
+      </div>
+
+      <!-- 12-18 -->
+      <div class="program reveal">
+        <div class="program__stage">Stage 02</div>
+        <div class="program__age">12<span style="color:var(--terracotta);opacity:.7">–</span>18<span class="unit">years</span></div>
+        <div class="program__name">Development &amp; Competition</div>
+        <div class="rule"></div>
+        <p class="program__desc">The high-performance development window. Technical refinement, full tactical education, structured physical training, and a real competition calendar across national and international circuits.</p>
+        <ul class="program__bullets">
+          <li>Technical refinement with SwingVision AI analysis</li>
+          <li>Full tactical system: patterns, positioning, planning</li>
+          <li>Structured physical conditioning 3× weekly</li>
+          <li>ProTennisData metrics and weekly data review</li>
+          <li>National and ITF Junior tournament circuit</li>
+          <li>Mental performance and competition routines</li>
+          <li>52-week periodised training calendar</li>
+        </ul>
+        <div class="program__badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--terracotta)"></span>
+          Core program
+        </div>
+        <a href="#contact" class="program__more">Learn more <span class="arrow">→</span></a>
+      </div>
+
+      <!-- Pro -->
+      <div class="program reveal">
+        <div class="program__stage">Stage 03</div>
+        <div class="program__age">Pro<span class="unit">level</span></div>
+        <div class="program__name">High Performance</div>
+        <div class="rule"></div>
+        <p class="program__desc">Full-time professional preparation for ITF Pro Circuit, ATP/WTA Challenger, and beyond. Individualised in every dimension — training, data, recovery, and competition planning.</p>
+        <ul class="program__bullets">
+          <li>Fully individualised training plan</li>
+          <li>ATP-level ProTennisData performance dashboard</li>
+          <li>SwingVision AI — every session, every shot</li>
+          <li>Dedicated fitness coach and medical cell access</li>
+          <li>International tournament travel support</li>
+          <li>Weekly tactical video analysis sessions</li>
+          <li>Strength, recovery, and nutrition programming</li>
+          <li>Opponent scouting and match preparation</li>
+        </ul>
+        <div class="program__badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--terracotta)"></span>
+          By invitation / assessment
+        </div>
+        <a href="#contact" class="program__more">Learn more <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FACILITIES ═══ -->
+<section id="facilities" class="section section--paper2">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px;gap:32px;flex-wrap:wrap" class="reveal">
+      <div>
+        <div class="section-mark">03 / Our Facilities</div>
+        <h2 class="h1" style="margin-top:18px">
+          World-class venues.<br /><em class="serif">Chosen deliberately.</em>
+        </h2>
+      </div>
+      <p class="lede" style="max-width:36ch">Four facilities, each selected for a specific role in the SG Tennis System — clay, fitness, recovery, and postural work.</p>
+    </div>
+
+    <div class="facilities__grid">
+      <!-- Tenis Pineda -->
+      <div class="facility reveal">
+        <div class="facility__img">
+          <div class="facility__img-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20M12 2v20"/></svg>
+          </div>
+          <span class="facility__img-label">Photo coming soon — Tenis Pineda</span>
+        </div>
+        <div class="facility__body">
+          <div class="facility__tag">Clay Courts · Primary Training Base</div>
+          <div class="facility__name">Tenis Pineda</div>
+          <p class="facility__sub">Our primary on-court training base. Clay courts that mirror the dominant European tour surface — critical for developing the baseline game, movement, and sliding technique at the heart of the SG system.</p>
+        </div>
+      </div>
+
+      <!-- David Lloyd Gavà Mar -->
+      <div class="facility reveal">
+        <div class="facility__img">
+          <div class="facility__img-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20M12 2v20"/></svg>
+          </div>
+          <span class="facility__img-label">Photo coming soon — David Lloyd Gavà Mar</span>
+        </div>
+        <div class="facility__body">
+          <div class="facility__tag">Fitness &amp; Recovery · Gavà Mar</div>
+          <div class="facility__name">David Lloyd Gavà Mar</div>
+          <p class="facility__sub">Premium fitness and recovery facility used for strength &amp; conditioning sessions, pool recovery, and physiotherapy. Integrated into the weekly training block, not bolted on as an afterthought.</p>
+        </div>
+      </div>
+
+      <!-- David Lloyd Turó -->
+      <div class="facility reveal">
+        <div class="facility__img">
+          <div class="facility__img-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20M12 2v20"/></svg>
+          </div>
+          <span class="facility__img-label">Photo coming soon — David Lloyd Turó</span>
+        </div>
+        <div class="facility__body">
+          <div class="facility__tag">Fitness &amp; Courts · Turó</div>
+          <div class="facility__name">David Lloyd Turó</div>
+          <p class="facility__sub">A second premium David Lloyd location providing additional court access, gym facilities, and match-play environments — enabling full schedule flexibility across both campuses.</p>
+        </div>
+      </div>
+
+      <!-- Postural -->
+      <div class="facility reveal">
+        <div class="facility__img">
+          <div class="facility__img-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20M12 2v20"/></svg>
+          </div>
+          <span class="facility__img-label">Photo coming soon — Postural Center</span>
+        </div>
+        <div class="facility__body">
+          <div class="facility__tag">Postural &amp; Biomechanics</div>
+          <div class="facility__name">Postural Center</div>
+          <p class="facility__sub">Specialist postural assessment and correction facility. Used for biomechanical screening, injury prevention baseline testing, and structural work that directly feeds into the coaching cell's training decisions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ATP-LEVEL DATA ═══ -->
+<section id="data" class="section section--ink">
+  <div class="container">
+    <div class="data__grid">
+      <div class="reveal">
+        <div class="section-mark">04 / Data &amp; Technology</div>
+        <h2 class="h1" style="margin-top:18px">
+          ATP-level data.<br /><em class="serif">Every session.</em>
+        </h2>
+        <p class="lede" style="margin-top:28px">
+          We use the same data infrastructure as professional tour players. Every ball hit by every athlete is tracked, analysed, and fed back into the coaching process.
+        </p>
+
+        <div class="data__tools">
+          <div class="data__tool">
+            <div class="data__tool-dot"></div>
+            <div>
+              <div class="data__tool-name">ProTennisData Platform</div>
+              <p class="data__tool-desc">The performance analytics platform used at the highest levels of professional tennis. Tracks rally patterns, serve analytics, court positioning, tactical tendencies, and opponent scouting — giving every SG athlete a professional-grade data profile.</p>
+            </div>
+          </div>
+          <div class="data__tool">
+            <div class="data__tool-dot"></div>
+            <div>
+              <div class="data__tool-name">SwingVision AI</div>
+              <p class="data__tool-desc">AI-powered ball tracking and stroke analysis used in every session. Measures ball speed, spin rate, shot placement, consistency, and technical patterns in real time. Athletes review their own data after every practice — turning sessions into self-awareness training.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="data__visual reveal">
+        <div class="data__card">
+          <div class="data__card-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/></svg>
+          </div>
+          <div class="data__card-num">1200<span class="small">+</span></div>
+          <div class="data__card-label">Data points per session</div>
+          <p class="data__card-desc">Ball speed, spin rate, placement, shot selection, and movement — tracked automatically by SwingVision AI.</p>
+        </div>
+
+        <div class="data__card">
+          <div class="data__card-icon">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="data__card-num">52<span class="small">wk</span></div>
+          <div class="data__card-label">Continuous tracking</div>
+          <p class="data__card-desc">ProTennisData profiles accumulate over the full season, building longitudinal performance trends.</p>
+        </div>
+
+        <div class="data__card data__card--wide">
+          <div class="data__card-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <div class="data__card-num">ATP<span class="small">lvl</span></div>
+              <div class="data__card-label">Standard infrastructure</div>
+            </div>
+            <p class="data__card-desc" style="max-width:40ch">The same data standards used by touring professionals are applied to every athlete in the SG system — from U12 to Pro. Decisions are objective, not subjective.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 52-WEEK CALENDAR ═══ -->
+<section id="calendar" class="section section--paper">
+  <div class="container">
+    <div style="margin-bottom:56px" class="reveal">
+      <div class="section-mark">05 / 52-Week Professional Calendar</div>
+      <h2 class="h1" style="margin-top:18px">
+        A full year.<br /><em class="serif">Planned to the week.</em>
+      </h2>
+      <p class="lede" style="margin-top:24px;max-width:60ch">
+        Professional tennis is a year-round sport. The SG system operates on a 52-week periodised calendar — every training block, competition phase, and recovery week is planned in advance and adapted in real time using data.
+      </p>
+    </div>
+
+    <div class="calendar__grid reveal">
+      <div class="calendar__phase">
+        <div class="calendar__phase-num">Phase 01 · Weeks 1–14</div>
+        <div class="calendar__phase-name">Base &amp; Technical Build</div>
+        <div class="calendar__phase-weeks">14<span class="wk">wks</span></div>
+        <ul class="calendar__phase-items">
+          <li>High-volume technical work</li>
+          <li>Physical base conditioning</li>
+          <li>SwingVision baseline testing</li>
+          <li>Biomechanical screening</li>
+          <li>No competition pressure</li>
+        </ul>
+      </div>
+
+      <div class="calendar__phase">
+        <div class="calendar__phase-num">Phase 02 · Weeks 15–30</div>
+        <div class="calendar__phase-name">Competition Season A</div>
+        <div class="calendar__phase-weeks">16<span class="wk">wks</span></div>
+        <ul class="calendar__phase-items">
+          <li>Primary tournament circuit</li>
+          <li>Tactical match preparation</li>
+          <li>Weekly ProTennisData review</li>
+          <li>Reduced training volume</li>
+          <li>In-competition recovery protocols</li>
+        </ul>
+      </div>
+
+      <div class="calendar__phase">
+        <div class="calendar__phase-num">Phase 03 · Weeks 31–40</div>
+        <div class="calendar__phase-name">Reload &amp; Refinement</div>
+        <div class="calendar__phase-weeks">10<span class="wk">wks</span></div>
+        <ul class="calendar__phase-items">
+          <li>Technical correction window</li>
+          <li>Physical strength block</li>
+          <li>Data analysis &amp; planning</li>
+          <li>Light competition schedule</li>
+          <li>Recovery and structural work</li>
+        </ul>
+      </div>
+
+      <div class="calendar__phase">
+        <div class="calendar__phase-num">Phase 04 · Weeks 41–52</div>
+        <div class="calendar__phase-name">Competition Season B</div>
+        <div class="calendar__phase-weeks">12<span class="wk">wks</span></div>
+        <ul class="calendar__phase-items">
+          <li>Second competition peak</li>
+          <li>Year-end ranking targets</li>
+          <li>End-of-season assessment</li>
+          <li>Annual data review with athlete</li>
+          <li>Next-year planning session</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INJURY PREVENTION ═══ -->
+<section id="injury" class="section section--ink">
+  <div class="container">
+    <div style="margin-bottom:56px" class="reveal">
+      <div class="section-mark">06 / Injury Prevention</div>
+      <h2 class="h1" style="margin-top:18px">
+        Built to stay<br /><em class="serif">on the court</em>.
+      </h2>
+      <p class="lede" style="margin-top:24px;max-width:60ch">
+        Injury prevention is not an afterthought in the SG system — it is a structural component embedded across coaching, fitness, and medical planning. Three disciplines, one shared protocol.
+      </p>
+    </div>
+
+    <div class="injury__grid">
+      <!-- Coaching -->
+      <div class="injury__card reveal">
+        <div class="injury__card-num">01</div>
+        <div class="injury__card-title">Coaching Cell</div>
+        <p class="injury__card-desc">Coaches are trained to recognise technical patterns that create injury risk — grip strain, shoulder overload, hip rotation imbalance. Technical corrections are always made with load and injury risk in mind.</p>
+        <ul class="injury__card-items">
+          <li>Biomechanically-aware technique coaching</li>
+          <li>Session load monitoring via SwingVision</li>
+          <li>Early warning flag system shared with fitness staff</li>
+          <li>Reduced-intensity technical days built into plan</li>
+        </ul>
+      </div>
+
+      <!-- Fitness -->
+      <div class="injury__card reveal">
+        <div class="injury__card-num">02</div>
+        <div class="injury__card-title">Fitness &amp; Conditioning</div>
+        <p class="injury__card-desc">The fitness program is structured around preventing the most common tennis injuries: shoulder, elbow, knee, and lower back. Prehabilitation is a weekly fixture — not something done after an injury appears.</p>
+        <ul class="injury__card-items">
+          <li>Rotator cuff and shoulder prehab protocols</li>
+          <li>Hip mobility and glute activation programming</li>
+          <li>Eccentric loading for patellar and Achilles tendons</li>
+          <li>Weekly recovery sessions at David Lloyd facilities</li>
+        </ul>
+      </div>
+
+      <!-- Medical -->
+      <div class="injury__card reveal">
+        <div class="injury__card-num">03</div>
+        <div class="injury__card-title">Medical Synergy</div>
+        <p class="injury__card-desc">SG athletes have access to a medical network including physiotherapists, sports physicians, and postural specialists. The coaching cell communicates directly with medical staff — athlete health data flows both ways.</p>
+        <ul class="injury__card-items">
+          <li>Annual postural biomechanical screening</li>
+          <li>Physiotherapy protocols shared with coaches</li>
+          <li>Return-to-play protocols managed by full cell</li>
+          <li>Medical staff included in periodisation planning</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="injury__synergy reveal">
+      <p class="injury__synergy-text">
+        "When a coach sees a technical risk, the fitness staff know within 24 hours. When a physio clears an athlete, the coach has the protocol before the next session."
+      </p>
+      <div class="injury__synergy-badge">
+        <span class="active">Coaching</span>
+        <span class="active">Fitness</span>
+        <span class="active">Medical</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TEAM ═══ -->
+<section id="team" class="section section--paper2">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:32px;flex-wrap:wrap" class="reveal">
+      <div>
+        <div class="section-mark">07 / The Team</div>
+        <h2 class="h1" style="margin-top:18px">Meet the coaches.</h2>
+      </div>
+      <a href="#contact" class="btn btn--outline">Get in Touch <span class="arrow">→</span></a>
+    </div>
+
+    <div class="team__grid">
+      <!-- Luis Scarda -->
+      <div class="member reveal">
+        <div class="member__photo">
+          <div class="member__photo-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <span class="member__photo-label">Portrait · Luis Scarda</span>
+        </div>
+        <div>
+          <div class="member__head">
+            <div class="member__name">Luis Scarda</div>
+            <div class="member__role">01 / 03</div>
+          </div>
+          <div class="member__role" style="margin-top:6px">Tennis Coach</div>
+          <p class="member__bio">Specialist in technical development and competitive preparation. Luis brings high-level playing experience and a structured methodology to stroke construction, tactical patterning, and match-play coaching across development and professional programs.</p>
+          <div class="member__creds">
+            <span>· Tennis Coach</span>
+            <span>· Technical Specialist</span>
+            <span>· SG System</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fernando Gouveia -->
+      <div class="member reveal">
+        <div class="member__photo">
+          <div class="member__photo-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <span class="member__photo-label">Portrait · Fernando Gouveia</span>
+        </div>
+        <div>
+          <div class="member__head">
+            <div class="member__name">Fernando Gouveia</div>
+            <div class="member__role">02 / 03</div>
+          </div>
+          <div class="member__role" style="margin-top:6px">Tennis Coach</div>
+          <p class="member__bio">Focused on tactical intelligence and competitive mindset development. Fernando works with athletes across the 12–18 and Pro programs, integrating SwingVision data and ProTennisData analysis into every coaching decision — bridging the gap between training and competition performance.</p>
+          <div class="member__creds">
+            <span>· Tennis Coach</span>
+            <span>· Tactical &amp; Data</span>
+            <span>· SG System</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alfred Roca -->
+      <div class="member reveal">
+        <div class="member__photo">
+          <div class="member__photo-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <span class="member__photo-label">Portrait · Alfred Roca</span>
+        </div>
+        <div>
+          <div class="member__head">
+            <div class="member__name">Alfred Roca</div>
+            <div class="member__role">03 / 03</div>
+          </div>
+          <div class="member__role" style="margin-top:6px">Fitness Coach</div>
+          <p class="member__bio">Sport-science trained fitness coach responsible for physical preparation, injury prevention programming, and recovery periodisation across the full SG system. Alfred coordinates with both tennis coaches and medical staff to ensure every athlete's physical state is optimised for the demands of their competition calendar.</p>
+          <div class="member__creds">
+            <span>· Fitness Coach</span>
+            <span>· Injury Prevention</span>
+            <span>· S&amp;C Specialist</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="stories" class="section section--paper">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:32px;flex-wrap:wrap" class="reveal">
+      <div>
+        <div class="section-mark">08 / Results &amp; Stories</div>
+        <h2 class="h1" style="margin-top:18px">
+          What athletes and<br />parents <em class="serif">say</em>.
+        </h2>
+      </div>
+      <a href="#contact" class="btn btn--ghost">Share your story <span class="arrow">→</span></a>
+    </div>
+
+    <div class="quotes__grid">
+      <div class="quote reveal">
+        <div class="quote__mark">"</div>
+        <div class="quote__body">The data side changed everything for us. My son could see exactly what improved week to week — not just hear it from a coach. That feedback loop is unlike any other academy.</div>
+        <div class="quote__attribution">
+          <div class="quote__avatar"></div>
+          <div>
+            <div class="quote__name">Marta R.</div>
+            <div class="quote__role">Parent · 12–18 Program</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quote reveal">
+        <div class="quote__mark">"</div>
+        <div class="quote__body">I went from playing regional juniors to qualifying for ITF events in 18 months. The 52-week plan made me feel like a professional even before I was one. Every week had a purpose.</div>
+        <div class="quote__attribution">
+          <div class="quote__avatar"></div>
+          <div>
+            <div class="quote__name">Lucas G.</div>
+            <div class="quote__role">Athlete · Pro Program</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quote reveal">
+        <div class="quote__mark">"</div>
+        <div class="quote__body">Alfred's injury prevention work kept my daughter on court for the full season for the first time. Three years, no significant injuries. The physical program is as important as the tennis coaching here.</div>
+        <div class="quote__attribution">
+          <div class="quote__avatar"></div>
+          <div>
+            <div class="quote__name">Anna T.</div>
+            <div class="quote__role">Parent · Development Program</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" class="section section--paper">
+  <div class="container">
+    <div class="contact__grid">
+      <div class="reveal">
+        <div class="section-mark">09 / Get in Touch</div>
+        <h2 class="h1" style="margin-top:18px;max-width:9ch">
+          Join the <span class="contact__title"><span class="accent">system</span></span>.
+        </h2>
+        <p class="contact__lead">Tell us about your athlete. We'll respond within 48 hours — usually starting with a trial session or assessment.</p>
+
+        <div class="contact__info">
+          <div class="contact__info-row">
+            <div class="contact__info-key">Location</div>
+            <div class="contact__info-val">Barcelona, Spain</div>
+          </div>
+          <div class="contact__info-row">
+            <div class="contact__info-key">Courts</div>
+            <div class="contact__info-val">Tenis Pineda &amp; David Lloyd</div>
+          </div>
+          <div class="contact__info-row">
+            <div class="contact__info-key">Hours</div>
+            <div class="contact__info-val">Mon – Sat · 08:00 – 21:00</div>
+          </div>
+          <div class="contact__info-row">
+            <div class="contact__info-key">Email</div>
+            <div class="contact__info-val"><a href="mailto:info@sgtennissystem.com">info@sgtennissystem.com</a></div>
+          </div>
+        </div>
+
+        <div class="contact__map" aria-hidden="true"></div>
+      </div>
+
+      <form class="form-card reveal" id="contactForm">
+        <div class="form-card__tag">Inquiry · 48h Response</div>
+        <h3 class="form-card__title">Tell us about your athlete.</h3>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" type="text" placeholder="Ana García" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="you@email.com" required />
+          </div>
+          <div class="field">
+            <label for="age">Athlete age</label>
+            <input id="age" type="number" min="8" max="30" placeholder="14" />
+          </div>
+          <div class="field">
+            <label for="program">Program interest</label>
+            <select id="program">
+              <option value="" disabled selected>— select —</option>
+              <option>U12 — Foundation &amp; Discovery</option>
+              <option>12–18 — Development &amp; Competition</option>
+              <option>Pro — High Performance</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="msg">Message</label>
+            <textarea id="msg" placeholder="Tell us about your athlete's current level, goals, and any questions you have about the system."></textarea>
+          </div>
+        </div>
+
+        <div class="form-row-actions">
+          <label class="checkbox">
+            <input type="checkbox" checked />
+            <span>Subscribe to our monthly method newsletter</span>
+          </label>
+          <button type="submit" class="btn btn--primary btn--lg" id="submitBtn" style="min-width:200px;justify-content:center">
+            Send Message <span class="arrow">→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__grid">
+      <div class="footer__intro">
+        <a href="#top" class="logo" style="color:var(--paper)">
+          <span class="logo__mark">S<span class="sg">G</span></span>
+        </a>
+        <p>The System Behind the Game. Professional tennis development from U12 to Pro. Five pillars, ATP-level data, 52-week programming. Built in Barcelona.</p>
+      </div>
+      <div class="footer__col">
+        <h4>System</h4>
+        <ul>
+          <li><a href="#method">Five Pillars</a></li>
+          <li><a href="#programs">Programs</a></li>
+          <li><a href="#data">Data &amp; Technology</a></li>
+          <li><a href="#calendar">52-Week Calendar</a></li>
+          <li><a href="#injury">Injury Prevention</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Facilities</h4>
+        <ul>
+          <li><a href="#facilities">Tenis Pineda</a></li>
+          <li><a href="#facilities">David Lloyd Gavà Mar</a></li>
+          <li><a href="#facilities">David Lloyd Turó</a></li>
+          <li><a href="#facilities">Postural Center</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#contact">Join the System</a></li>
+          <li><a href="#contact">Book a Trial</a></li>
+          <li><a href="#team">Meet the Team</a></li>
+          <li><a href="mailto:info@sgtennissystem.com">info@sgtennissystem.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© SG Tennis System 2025 · Barcelona, ES</span>
+      <div class="footer__legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ─── Nav scroll ─── */
+(function(){
+  var nav = document.getElementById('nav');
+  function tick(){ nav.classList.toggle('is-scrolled', window.scrollY > 60); }
+  tick();
+  window.addEventListener('scroll', tick, { passive: true });
+})();
+
+/* ─── Mobile menu ─── */
+var burger = document.getElementById('burger');
+var mobileNav = document.getElementById('mobileNav');
+burger.addEventListener('click', function(){
+  mobileNav.classList.toggle('open');
+});
+function closeMobile(){ mobileNav.classList.remove('open'); }
+mobileNav.addEventListener('click', function(e){
+  if(e.target === mobileNav) closeMobile();
+});
+
+/* ─── Reveal on scroll ─── */
+(function(){
+  var els = Array.from(document.querySelectorAll('.reveal'));
+  var vh = window.innerHeight;
+  els.forEach(function(el){
+    if(el.getBoundingClientRect().top < vh) el.classList.add('in');
+  });
+  if(typeof IntersectionObserver === 'undefined'){
+    els.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
+  els.forEach(function(el){ io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); }, 2500);
+})();
+
+/* ─── Contact form ─── */
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  btn.textContent = 'Sent · Thank you';
+  btn.disabled = true;
+  setTimeout(function(){
+    btn.innerHTML = 'Send Message <span class="arrow">→</span>';
+    btn.disabled = false;
+  }, 3500);
+});
+</script>
+</body>
+</html>
